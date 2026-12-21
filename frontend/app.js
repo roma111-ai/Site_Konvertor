@@ -3,8 +3,10 @@ const input = byId('file');
 const drop = byId('drop-zone');
 const format = byId('format');
 const error = byId('error');
+const creative = byId('try-sound');
 const dialog = document.querySelector('dialog');
 let formats, file, source;
+let preferSound = false;
 
 async function getJson(url) {
   const response = await fetch(url, {signal: AbortSignal.timeout(15000)});
@@ -21,7 +23,7 @@ async function loadFormats() {
       row.insertCell().textContent = name.toUpperCase();
       row.insertCell().textContent = targets.join(', ').toUpperCase();
     }
-    drop.disabled = false;
+    drop.disabled = creative.disabled = false;
     byId('retry').hidden = true;
     error.textContent = '';
   } catch {
@@ -55,6 +57,7 @@ function choose(files) {
   byId('size').textContent = Math.ceil(file.size / 1024) + ' КБ';
   byId('extension').textContent = source.toUpperCase();
   format.replaceChildren(...formats[source].map(name => new Option(name.toUpperCase(), name)));
+  if (preferSound && isPicture()) format.value = 'wav';
   format.onchange();
   drop.hidden = true;
   byId('settings').hidden = false;
@@ -67,6 +70,11 @@ function isPicture() {
 
 format.onchange = () => byId('sound').hidden = !(isPicture() && format.value === 'wav');
 drop.onclick = () => {
+  preferSound = false;
+  input.click();
+};
+creative.onclick = () => {
+  preferSound = true;
   input.click();
 };
 input.onchange = () => choose(Array.from(input.files));
@@ -82,6 +90,7 @@ drop.ondragleave = () => drop.classList.remove('dragging');
 drop.ondrop = event => {
   event.preventDefault();
   drop.classList.remove('dragging');
+  preferSound = false;
   if (!drop.disabled) choose(Array.from(event.dataTransfer.files));
 };
 
@@ -108,8 +117,8 @@ function upload() {
 
 byId('converter').onsubmit = async event => {
   event.preventDefault();
-  if (!file || byId('clear').disabled) return;
-  byId('clear').disabled = byId('actions').hidden = true;
+  if (!file || creative.disabled) return;
+  creative.disabled = byId('clear').disabled = byId('actions').hidden = true;
   byId('tracking').hidden = false;
   error.textContent = '';
   byId('stage').textContent = 'Загружается…';
@@ -132,7 +141,7 @@ byId('converter').onsubmit = async event => {
     byId('actions').hidden = false;
   } finally {
     byId('tracking').hidden = true;
-    byId('clear').disabled = false;
+    creative.disabled = byId('clear').disabled = false;
   }
 };
 
