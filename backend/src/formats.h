@@ -6,14 +6,10 @@
 using namespace std;
 
 const map<string, vector<string>> formats = {
-    {"png", {"jpg", "webp", "bmp", "ico", "wav"}},
-    {"jpg", {"png", "webp", "bmp", "wav"}},
-    {"bmp", {"png", "jpg", "webp", "wav"}},
-    {"webp", {"png", "jpg", "bmp", "wav"}},
-    {"wav", {"mp3", "ogg", "png"}},
-    {"mp3", {"wav", "ogg", "png"}},
-    {"ogg", {"wav", "mp3", "png"}},
-    {"txt", {"pdf"}}, {"docx", {"txt"}}
+    {"png", {"jpg", "webp", "bmp", "ico"}},
+    {"jpg", {"png", "webp", "bmp"}},
+    {"bmp", {"png", "jpg", "webp"}},
+    {"webp", {"png", "jpg", "bmp"}}
 };
 
 string formats_json() {
