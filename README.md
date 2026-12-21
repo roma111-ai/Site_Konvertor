@@ -1,15 +1,17 @@
 # Site_Konvertor
- Our joint project for the internship. A website that converts everything into everything, with a mechanism for converting images into sound.
- 
-Состав команды
-Ревьюер (тимлид)	Разбивка задач в GitHub Issues, код-ревью каждого PR, контроль дедлайнов, финальная приёмка, презентация
-Программист Никита (бэкенд)	—	Серверная часть: API конвертации, обработка файлов, очереди задач
-Программист Влад (фронтенд)	—	Вёрстка, загрузка файлов, прогресс-бар, скачивание результата, адаптивность
-Тестер Ваня	—	Функциональное тестирование: ручные проверки по чек-листам, баг-репорты в Issues
-Тестер Аглая	—	Автотесты (pytest), нагрузочная проверка больших файлов, кроссбраузерность
 
-Технический стек
-Фронт: HTML + CSS + JavaScript.
-Бэк: С++.
-Хранение: локальная папка uploads/ и results/, файлы удаляются через 30 минут.
-Гит: один репозиторий, ветка main защищена, каждый работает в ветках feature/<имя>, PR обязателен, мержит только ревьюер.
+## Как собрать и запустить бэк
+
+Для Windows нужны Python 3.11, CMake и Visual Studio с компонентом «Разработка классических приложений на C++». Откройте Developer PowerShell в корне проекта. При первой установке нужен интернет для пакетов и заголовка cpp-httplib.
+
+```powershell
+python -m venv .venv
+$env:Path = "$PWD\.venv\Scripts;$env:Path"
+python -m pip install -r backend/requirements.txt
+cmake -S backend -B build -G "Visual Studio 18 2026" -A x64
+cmake --build build --config Release
+.\build\Release\server.exe
+```
+
+Для Visual Studio 2022 замените имя генератора на `Visual Studio 17 2022`. В новом терминале повторите строку с $env:Path. Для проверки откройте http://127.0.0.1:8080/api/ping. Остановка сервера по Ctrl+C.
+

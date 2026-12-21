@@ -1,0 +1,8 @@
+/uploads/
+/results/
+/build/
+**/__pycache__/
+.pytest_cache/
+.venv/
+.vs/
+*.pyc
