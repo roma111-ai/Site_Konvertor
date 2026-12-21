@@ -13,5 +13,5 @@ cmake --build build --config Release
 .\build\Release\server.exe
 ```
 
-Для Visual Studio 2022 замените имя генератора на `Visual Studio 17 2022`. В новом терминале повторите строку с $env:Path. Для проверки откройте http://127.0.0.1:8080/api/ping. Остановка сервера по Ctrl+C.
+Для Visual Studio 2022 замените имя генератора на `Visual Studio 17 2022`. В новом терминале повторите строку с $env:Path. Откройте http://127.0.0.1:8080. Остановка сервера по Ctrl+C.
 
