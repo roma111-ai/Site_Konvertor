@@ -51,6 +51,10 @@
         </div>
         <div id="actions">
           <label>Конвертировать в<select id="format" required></select></label>
+          <div id="sound" hidden>
+            <label>Длительность<select id="duration"><option value="5">5 секунд</option><option value="10" selected>10 секунд</option><option value="30">30 секунд</option></select></label>
+            <label>Сканирование<select id="direction"><option value="rows">По строкам</option><option value="columns">По столбцам</option></select></label>
+          </div>
           <button class="primary" id="convert">Конвертировать</button>
         </div>
         <div id="tracking" role="status" hidden>

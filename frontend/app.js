@@ -15,7 +15,7 @@ async function getJson(url) {
 
 async function loadFormats() {
   try {
-    formats = {"png": ["jpg", "webp", "bmp", "ico", "wav"], "jpg": ["png", "webp", "bmp", "wav"], "bmp": ["png", "jpg", "webp", "wav"], "webp": ["png", "jpg", "bmp", "wav"], "wav": ["mp3", "ogg", "png"], "mp3": ["wav", "ogg", "png"], "ogg": ["wav", "mp3", "png"], "txt": ["pdf"], "docx": ["txt"]};
+    formats = await getJson('/api/formats');
     for (const [name, targets] of Object.entries(formats)) {
       const row = byId('pairs').insertRow();
       row.insertCell().textContent = name.toUpperCase();
@@ -55,11 +55,17 @@ function choose(files) {
   byId('size').textContent = Math.ceil(file.size / 1024) + ' КБ';
   byId('extension').textContent = source.toUpperCase();
   format.replaceChildren(...formats[source].map(name => new Option(name.toUpperCase(), name)));
+  format.onchange();
   drop.hidden = true;
   byId('settings').hidden = false;
   format.focus();
 }
 
+function isPicture() {
+  return ['jpg','png','bmp','webp'].includes(source);
+}
+
+format.onchange = () => byId('sound').hidden = !(isPicture() && format.value === 'wav');
 drop.onclick = () => {
   input.click();
 };
@@ -82,7 +88,7 @@ drop.ondrop = event => {
 function upload() {
   const body = new FormData();
   body.append('file', file);
-  for (const key of ['format']) body.append(key, byId(key).value);
+  for (const key of ['format','duration','direction']) body.append(key, byId(key).value);
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open('POST', '/api/convert');
