@@ -1,5 +1,6 @@
 #include "httplib.h"
 #include "formats.h"
+#include "signature.h"
 #include "tasks.h"
 
 using namespace httplib;
@@ -59,6 +60,8 @@ int main(int argc, char** argv) {
         const auto& allowed = formats.at(source);
         if (find(allowed.begin(), allowed.end(), target) == allowed.end())
             return fail(res, 400, "Недоступный формат результата");
+        if (!valid_signature(source, file.content))
+            return fail(res, 415, "Содержимое файла не соответствует расширению");
         auto duration = field("duration", "10");
         auto direction = field("direction", "rows");
         if ((duration != "5" && duration != "10" && duration != "30") ||
