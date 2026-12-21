@@ -1,0 +1,6 @@
+pytest
+requests
+Pillow
+numpy
+imageio-ffmpeg
+pypdf
