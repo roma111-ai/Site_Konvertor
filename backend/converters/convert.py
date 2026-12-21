@@ -13,6 +13,10 @@ def main():
     elif kind in AUDIO:
         from audio import audio_job
         audio_job(source, target, fmt)
+    elif (kind, fmt) in (("txt", "pdf"), ("docx", "txt")):
+        from documents import document_job
+        progress(20)
+        document_job(source, target)
     else:
         raise ValueError("Формат не поддерживается")
     progress(85)
