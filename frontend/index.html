@@ -7,6 +7,7 @@
   <meta name="description" content="Меняйте формат файлов онлайн или превратите изображение в звук WAV. Размер файла до 50 МБ.">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="landscape.js" defer></script>
 </head>
 <body>
   <header>
@@ -16,10 +17,12 @@
     </div>
     <nav>
       <button id="show-formats">Форматы</button>
+      <a href="#team">Команда</a>
     </nav>
   </header>
   <main>
     <h1>Конвертер файлов</h1>
+    <p class="intro">Загрузите файл, выберите новый формат и скачайте результат.</p>
     <form id="converter">
       <input type="file" id="file" hidden>
       <button type="button" id="drop-zone" disabled>
@@ -70,7 +73,20 @@
       <p role="alert" id="error"></p>
       <button type="button" id="retry" hidden>Повторить загрузку форматов</button>
     </form>
+    <section>
+      <div>
+        <h2>Картинка в звук</h2>
+        <p>Как звучит ваша фотография? Выберите WAV, задайте длительность и послушайте, как пиксели превращаются в звук.</p>
+        <button id="try-sound" disabled>Попробовать <span aria-hidden="true">↗</span></button>
+      </div>
+      <canvas id="landscape" width="100" height="52" aria-hidden="true"></canvas>
+    </section>
   </main>
+  <footer id="team">
+    <strong>Команда проекта</strong>
+    <p>Алексей Лузин · Никита Смеляков · Владислав Краткин · Иван Морозов · Аглая Корочкина</p>
+    <a href="https://github.com/roma111-ai/Site_Konvertor" target="_blank" rel="noopener">GitHub ↗</a>
+  </footer>
   <dialog aria-labelledby="formats-title">
     <button id="close" aria-label="Закрыть">×</button>
     <h2 id="formats-title">Форматы</h2>
