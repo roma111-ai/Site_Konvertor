@@ -10,11 +10,10 @@ const map<string, vector<string>> formats = {
     {"jpg", {"png", "webp", "bmp", "wav"}},
     {"bmp", {"png", "jpg", "webp", "wav"}},
     {"webp", {"png", "jpg", "bmp", "wav"}},
-    {"wav", {"mp3", "ogg"}},
-    {"mp3", {"wav", "ogg"}},
-    {"ogg", {"wav", "mp3"}},
-    {"txt", {"pdf"}},
-    {"docx", {"txt"}}
+    {"wav", {"mp3", "ogg", "png"}},
+    {"mp3", {"wav", "ogg", "png"}},
+    {"ogg", {"wav", "mp3", "png"}},
+    {"txt", {"pdf"}}, {"docx", {"txt"}}
 };
 
 string formats_json() {
