@@ -35,7 +35,7 @@ function reset() {
   file = null;
   error.textContent = '';
   drop.hidden = false;
-  byId('settings').hidden = byId('tracking').hidden = true;
+  byId('settings').hidden = byId('result').hidden = true;
   byId('actions').hidden = false;
 }
 
@@ -64,7 +64,7 @@ drop.onclick = () => {
   input.click();
 };
 input.onchange = () => choose(Array.from(input.files));
-byId('clear').onclick = reset;
+byId('clear').onclick = byId('again').onclick = reset;
 byId('retry').onclick = loadFormats;
 byId('show-formats').onclick = () => dialog.showModal();
 byId('close').onclick = () => dialog.close();
@@ -88,9 +88,12 @@ function upload() {
     request.open('POST', '/api/convert');
     request.responseType = 'json';
     request.timeout = 120000;
+    request.upload.onprogress = event => {
+      if (event.lengthComputable) byId('progress').value = event.loaded / event.total * 100;
+    };
     request.onerror = request.ontimeout = () => reject(new Error('Загрузка прервана. Повторите попытку.'));
     request.onload = () => {
-      if (request.status >= 200 && request.status < 300) resolve();
+      if (request.response?.task_id) resolve(request.response.task_id);
       else reject(new Error(request.response?.error || 'Не удалось загрузить файл.'));
     };
     request.send(body);
@@ -103,14 +106,26 @@ byId('converter').onsubmit = async event => {
   byId('clear').disabled = byId('actions').hidden = true;
   byId('tracking').hidden = false;
   error.textContent = '';
-  byId('stage').textContent = 'В обработке…';
+  byId('stage').textContent = 'Загружается…';
+  byId('progress').value = 0;
   try {
-    await upload();
+    const id = await upload();
+    byId('stage').textContent = 'Конвертируется…';
+    byId('progress').value = 0;
+    while (true) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const state = await getJson('/api/status/' + id);
+      byId('progress').value = state.progress;
+      if (state.status === 'error') throw new Error(state.error);
+      if (state.status === 'done') break;
+    }
+    byId('download').href = '/api/download/' + id;
+    byId('result').hidden = false;
   } catch (reason) {
     error.textContent = 'Ошибка: ' + (reason instanceof TypeError ? 'Нет связи с сервером.' : reason.message);
     byId('actions').hidden = false;
   } finally {
-    byId('actions').hidden = false;
+    byId('tracking').hidden = true;
     byId('clear').disabled = false;
   }
 };

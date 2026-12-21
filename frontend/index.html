@@ -55,6 +55,12 @@
         </div>
         <div id="tracking" role="status" hidden>
           <div id="stage"></div>
+          <progress max="100" id="progress" aria-label="Прогресс"></progress>
+        </div>
+        <div id="result" hidden>
+          <p role="status">Готово! Файл успешно конвертирован.</p>
+          <a class="primary" id="download" download>Скачать файл</a>
+          <button type="button" id="again">Конвертировать ещё</button>
         </div>
       </div>
       <p role="alert" id="error"></p>
