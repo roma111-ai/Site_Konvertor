@@ -10,6 +10,9 @@ def main():
     if kind in IMAGES:
         from images import image_job
         image_job(source, target, fmt, *sys.argv[3:5])
+    elif kind in AUDIO:
+        from audio import audio_job
+        audio_job(source, target, fmt)
     else:
         raise ValueError("Формат не поддерживается")
     progress(85)
