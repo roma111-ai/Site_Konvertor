@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смена — конвертер файлов</title>
+  <meta name="description" content="Меняйте формат файлов онлайн или превратите изображение в звук WAV. Размер файла до 50 МБ.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M0 15 8 6h16V0l15 15H0Zm40 10-8 9H16v6L1 25Z"/></svg>
+      Смена
+    </div>
+    <nav>
+      <button id="show-formats">Форматы</button>
+    </nav>
+  </header>
+  <main>
+    <h1>Конвертер файлов</h1>
+    <form id="converter">
+      <input type="file" id="file" hidden>
+      <button type="button" id="drop-zone" disabled>
+        <svg class="folder" viewBox="0 0 180 112" aria-hidden="true">
+          <path fill="#2146bd" d="M29 92 25 34q0-7 7-7h30l10 9h72q7 0 6 8l-5 48Z"/>
+          <g transform="rotate(-15 75 52)">
+            <rect x="44" y="9" width="58" height="69" fill="#fff" stroke="#c9d5f8" rx="6"/>
+            <rect x="50" y="15" width="46" height="40" fill="#ffd38b" rx="3"/>
+            <circle cx="80" cy="26" r="6" fill="#fff7e0"/>
+            <path fill="#ff764a" d="m50 40 13-12 15 16 9-8 9 9v10H50Z"/>
+          </g>
+          <g transform="rotate(13 116 44)">
+            <rect x="86" y="5" width="53" height="68" fill="#fff" stroke="#c9d5f8" rx="6"/>
+            <path fill="#8264ec" d="M106 20 128 14v21a6 5 0 1 1-4-5V21l-14 4v15a6 5 0 1 1-4-5Z"/>
+          </g>
+          <defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#729aff"/><stop offset="1" stop-color="#3059ec"/></linearGradient></defs>
+          <path fill="url(#blue)" d="M24 54q-1-7 7-7h47l9 8h64q7 0 5 7l-7 36q-1 6-9 6H40q-7 0-8-6Z"/>
+          <path stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M90 91V68m-9 9 9-9 9 9"/>
+          <path stroke="#466af2" stroke-width="3" stroke-linecap="round" d="m8 46 7 2m-2-17 6 6m139-7 6-7m1 18 8-2"/>
+        </svg>
+        <span class="primary">Выбрать файл</span>
+        <span class="hint">или перетащите сюда · до 50 МБ</span>
+      </button>
+      <div id="settings" hidden>
+        <div class="summary">
+          <strong id="extension"></strong>
+          <div><b id="filename"></b><small id="size"></small></div>
+          <button type="button" id="clear" aria-label="Удалить файл" title="Удалить файл">×</button>
+        </div>
+        <div id="actions">
+          <label>Конвертировать в<select id="format" required></select></label>
+          <button class="primary" id="convert">Конвертировать</button>
+        </div>
+        <div id="tracking" role="status" hidden>
+          <div id="stage"></div>
+        </div>
+      </div>
+      <p role="alert" id="error"></p>
+      <button type="button" id="retry" hidden>Повторить загрузку форматов</button>
+    </form>
+  </main>
+  <dialog aria-labelledby="formats-title">
+    <button id="close" aria-label="Закрыть">×</button>
+    <h2 id="formats-title">Форматы</h2>
+    <table><thead><tr><th>Исходный</th><th>Доступные форматы</th></tr></thead><tbody id="pairs"></tbody></table>
+  </dialog>
+</body>
+</html>
