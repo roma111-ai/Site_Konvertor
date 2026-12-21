@@ -1,0 +1,118 @@
+const byId = id => document.getElementById(id);
+const input = byId('file');
+const drop = byId('drop-zone');
+const format = byId('format');
+const error = byId('error');
+const dialog = document.querySelector('dialog');
+let formats, file, source;
+
+async function getJson(url) {
+  const response = await fetch(url, {signal: AbortSignal.timeout(15000)});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+async function loadFormats() {
+  try {
+    formats = {"png": ["jpg", "webp", "bmp", "ico", "wav"], "jpg": ["png", "webp", "bmp", "wav"], "bmp": ["png", "jpg", "webp", "wav"], "webp": ["png", "jpg", "bmp", "wav"], "wav": ["mp3", "ogg", "png"], "mp3": ["wav", "ogg", "png"], "ogg": ["wav", "mp3", "png"], "txt": ["pdf"], "docx": ["txt"]};
+    for (const [name, targets] of Object.entries(formats)) {
+      const row = byId('pairs').insertRow();
+      row.insertCell().textContent = name.toUpperCase();
+      row.insertCell().textContent = targets.join(', ').toUpperCase();
+    }
+    drop.disabled = false;
+    byId('retry').hidden = true;
+    error.textContent = '';
+  } catch {
+    error.textContent = 'Сервер недоступен. Проверьте подключение.';
+    byId('retry').hidden = false;
+  }
+}
+
+function reset() {
+  input.value = '';
+  file = null;
+  error.textContent = '';
+  drop.hidden = false;
+  byId('settings').hidden = byId('tracking').hidden = true;
+  byId('actions').hidden = false;
+}
+
+function choose(files) {
+  if (!files.length) return;
+  reset();
+  if (files.length !== 1) return error.textContent = 'Выберите только один файл.';
+  const item = files[0];
+  const ext = item.name.split('.').pop().toLowerCase();
+  source = ext === 'jpeg' ? 'jpg' : ext;
+  if (!item.name.includes('.') || !Object.hasOwn(formats, source))
+    return error.textContent = 'Неподдерживаемое расширение файла.';
+  if (!item.size) return error.textContent = 'Файл пуст.';
+  if (item.size > 50 * 1024 ** 2) return error.textContent = 'Файл больше 50 МБ.';
+  file = item;
+  byId('filename').textContent = file.name;
+  byId('size').textContent = Math.ceil(file.size / 1024) + ' КБ';
+  byId('extension').textContent = source.toUpperCase();
+  format.replaceChildren(...formats[source].map(name => new Option(name.toUpperCase(), name)));
+  drop.hidden = true;
+  byId('settings').hidden = false;
+  format.focus();
+}
+
+drop.onclick = () => {
+  input.click();
+};
+input.onchange = () => choose(Array.from(input.files));
+byId('clear').onclick = reset;
+byId('retry').onclick = loadFormats;
+byId('show-formats').onclick = () => dialog.showModal();
+byId('close').onclick = () => dialog.close();
+drop.ondragover = event => {
+  event.preventDefault();
+  drop.classList.add('dragging');
+};
+drop.ondragleave = () => drop.classList.remove('dragging');
+drop.ondrop = event => {
+  event.preventDefault();
+  drop.classList.remove('dragging');
+  if (!drop.disabled) choose(Array.from(event.dataTransfer.files));
+};
+
+function upload() {
+  const body = new FormData();
+  body.append('file', file);
+  for (const key of ['format']) body.append(key, byId(key).value);
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open('POST', '/api/convert');
+    request.responseType = 'json';
+    request.timeout = 120000;
+    request.onerror = request.ontimeout = () => reject(new Error('Загрузка прервана. Повторите попытку.'));
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) resolve();
+      else reject(new Error(request.response?.error || 'Не удалось загрузить файл.'));
+    };
+    request.send(body);
+  });
+}
+
+byId('converter').onsubmit = async event => {
+  event.preventDefault();
+  if (!file || byId('clear').disabled) return;
+  byId('clear').disabled = byId('actions').hidden = true;
+  byId('tracking').hidden = false;
+  error.textContent = '';
+  byId('stage').textContent = 'В обработке…';
+  try {
+    await upload();
+  } catch (reason) {
+    error.textContent = 'Ошибка: ' + (reason instanceof TypeError ? 'Нет связи с сервером.' : reason.message);
+    byId('actions').hidden = false;
+  } finally {
+    byId('actions').hidden = false;
+    byId('clear').disabled = false;
+  }
+};
+
+loadFormats();
